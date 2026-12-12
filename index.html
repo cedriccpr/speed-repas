@@ -211,6 +211,14 @@ body{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
 .dvi em{color:#ff5a4d;font-style:normal;font-weight:800}
 .dvb{pointer-events:auto;padding:11px 20px;border-radius:999px;border:0;background:var(--ac);color:#fff;font:inherit;font-weight:800;cursor:pointer}
 .dve{height:100%;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:#ddd}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.dvm{top:calc(env(safe-area-inset-top,0px) + 62px)}
+.lgb{position:fixed;z-index:25;top:calc(env(safe-area-inset-top,0px) + 8px);right:12px;height:42px;min-width:46px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:inherit;font-weight:800;font-size:.85rem;cursor:pointer}
+.lgm{position:fixed;z-index:26;top:calc(env(safe-area-inset-top,0px) + 56px);right:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.lgm[hidden]{display:none}
+.lgm button{display:block;width:100%;padding:12px 22px;background:none;border:0;color:var(--tx);font:inherit;text-align:left;cursor:pointer}
+.lgm button.on{background:var(--ac);color:#fff}
+html[lang=en] .hrs .td span::after{content:" \00b7  Today"}
 </style>
 </head>
 <body>
@@ -218,7 +226,6 @@ body{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
 <header class="hero">
   <img class="lg lgh" alt="Logo Speed Repas">
   <h1>Speed <span>Repas</span></h1>
-  <p>Pizzas, burgers, chawarmas et poulet pané ou grillé. Rapide, copieux, au bon prix.</p>
   <div class="bdw"><span class="bd"></span></div>
   <div class="btns">
     <a class="btn main" data-ct="wa" data-msg="Bonjour Speed Repas, je voudrais passer commande." href="#" target="_blank" rel="noopener">Commander sur WhatsApp</a>
@@ -286,6 +293,8 @@ body{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
   </div>
 </div>
 <div id="lb" class="lb" hidden></div>
+<button id="lgb" class="lgb" aria-label="Langue / Language">FR</button>
+<div id="lgm" class="lgm" hidden><button data-l="fr">Français</button><button data-l="en">English</button></div>
 <div id="dw" class="dvw" hidden></div>
 <div id="ac" class="acw" hidden><div class="mv">
   <div class="lab">Mon compte</div>
@@ -446,7 +455,7 @@ function filt(){
   QX.hidden=!Q.value;
   SEC.forEach(function(sec,si){
     var ul=sec.querySelector("ul"),lis=Array.prototype.slice.call(ul.children),vis=0;
-    lis.forEach(function(li){var x=D[si].i[li.dataset.x],ok=(!cat||(cat==="__fav"?!!FAV[x[6]]:cat===D[si].id))&&(!pm||x[1]<=pm)&&(!q||norm(x[0]+" "+(x[2]||"")+" "+cn(D[si])).indexOf(q)>-1);li.hidden=!ok;if(ok){vis++;n++}});
+    lis.forEach(function(li){var x=D[si].i[li.dataset.x],ok=(!cat||(cat==="__fav"?!!FAV[x[6]]:cat===D[si].id))&&(!pm||x[1]<=pm)&&(!q||norm(x[0]+" "+(x[2]||"")+" "+cn(D[si])+(LGC==="en"?" "+dtr(x[0])+" "+dtr(x[2]||"")+" "+(EN[cn(D[si])]||""):"")).indexOf(q)>-1);li.hidden=!ok;if(ok){vis++;n++}});
     lis.sort(function(a,b){var xa=D[si].i[a.dataset.x],xb=D[si].i[b.dataset.x],k=a.dataset.x-b.dataset.x;return so==="a"?xa[1]-xb[1]||k:so==="d"?xb[1]-xa[1]||k:k}).forEach(function(l){ul.appendChild(l)});
     sec.hidden=!vis;
   });
@@ -475,6 +484,37 @@ try{var AS=JSON.parse(localStorage.getItem("sr_acc")||"null");if(AS){AN.value=AS
 document.getElementById("as").onclick=function(){try{localStorage.setItem("sr_acc",JSON.stringify({n:AN.value.trim(),a:AA.value.trim()}))}catch(e){}document.getElementById("name").value=AN.value.trim();note.value=AA.value.trim();draw();var b=this;b.textContent="Enregistré ✓";setTimeout(function(){b.textContent="Enregistrer"},1500)};
 function tab(t){DW.hidden=t!=="disc";AC.hidden=t!=="acc";TB.forEach(function(b){b.classList.toggle("on",b.dataset.t===t)});if(t==="acc")acr();if(t!=="disc")Array.prototype.forEach.call(DW.querySelectorAll("video"),function(v){v.pause()})}
 TB.forEach(function(b){b.onclick=function(){var t=b.dataset.t;if(t==="home"&&DW.hidden&&AC.hidden)window.scrollTo({top:0,behavior:"smooth"});tab(t)}});
+/* Langue FR / EN : traduit l’interface (les noms et descriptions des plats restent en français) */
+var EN={"Commander sur WhatsApp":"Order on WhatsApp","Appeler":"Call","Tout":"All","♥ Favoris":"♥ Favorites","Réinitialiser":"Reset","Aucun plat ne correspond à votre recherche.":"No dish matches your search.","Tous les prix":"All prices","Tri : par défaut":"Sort: default","Prix croissant":"Price: low to high","Prix décroissant":"Price: high to low","Téléphone :":"Phone:","Prix en francs CFA (FCFA).":"Prices in CFA francs (FCFA).","À propos":"About","Notre cuisine et nos horaires":"Our food and opening hours","Avis des clients":"Customer reviews","Ce qu’ils disent de nous":"What they say about us","Contacts":"Contact","Nous joindre, nous trouver":"Reach us, find us","Horaires":"Opening hours","Réserver une table":"Book a table","Écrivez-nous sur WhatsApp":"Message us on WhatsApp","Laisser un avis":"Leave a review","Adresse":"Address","Téléphone":"Phone","Localisation":"Location","Mon panier":"My cart","Envoyer la commande sur WhatsApp":"Send the order on WhatsApp","Vider le panier":"Empty the cart","Votre panier est vide.":"Your cart is empty.","Ajoutez aussi ?":"Add as well?","Commander à nouveau":"Order again","Votre dernière commande":"Your last order","Indiquez votre adresse de livraison pour envoyer la commande.":"Enter your delivery address to send the order.","Accueil":"Home","Découvrir":"Discover","Panier":"Cart","Compte":"Account","Mon compte":"My account","Ces informations restent sur votre téléphone et préremplissent votre commande.":"This information stays on your phone and pre-fills your order.","Enregistrer":"Save","Enregistré ✓":"Saved ✓","Ma dernière commande":"My last order","Mes favoris":"My favorites","Aucune commande pour l’instant.":"No order yet.","Touchez le cœur ♡ à côté d’un plat pour l’ajouter ici.":"Tap the heart ♡ next to a dish to add it here.","Les vidéos de Speed Repas arrivent bientôt.":"Speed Repas videos are coming soon.","+ Ajouter au panier":"+ Add to cart","Épuisé":"Sold out","Pizzas · Burgers · Chawarmas · Poulet":"Pizzas · Burgers · Shawarmas · Chicken","Passer":"Skip","Nos pizzas":"Our pizzas","Nos burgers":"Our burgers","Burgers":"Burgers","Nos chawarmas":"Our shawarmas","Chawarmas":"Shawarmas","Poulet pané ou grillé":"Breaded or grilled chicken","Poulet":"Chicken","Nos menus":"Our menus","Menus":"Menus","Nos compositions":"Our combos","Compositions":"Combos","Boissons":"Drinks","Rechercher un plat (pizza, poulet, burger…)":"Search a dish (pizza, chicken, burger…)","Votre nom (facultatif)":"Your name (optional)","Adresse de livraison (obligatoire)":"Delivery address (required)","Votre nom":"Your name","Adresse de livraison habituelle":"Usual delivery address","Ouvrir le panier":"Open cart","Ouvrir le menu":"Open menu","Fermer":"Close","Retour":"Back"};
+var WP=[["Fermé aujourd’hui","Closed today"],["Fermé","Closed"],["fermé","closed"],["Ouvert","Open"],["jusqu’à","until"],["ferme bientôt","closing soon"],["ouvre demain","opens tomorrow"],["ouvre bientôt","opens soon"],["ouvre","opens"],["Tous les jours","Every day"],["sauf","except"],["Lundi","Monday"],["Mardi","Tuesday"],["Mercredi","Wednesday"],["Jeudi","Thursday"],["Vendredi","Friday"],["Samedi","Saturday"],["Dimanche","Sunday"],["lundi","Monday"],["mardi","Tuesday"],["mercredi","Wednesday"],["jeudi","Thursday"],["vendredi","Friday"],["samedi","Saturday"],["dimanche","Sunday"],[" à "," at "]];
+Object.assign(EN,{"Les premiers avis arrivent bientôt.":"The first reviews are coming soon.","Speed Repas, à Karpala (Ouagadougou), c’est de la cuisine rapide et généreuse, à savourer sur place, à emporter ou chez vous.":"Speed Repas, in Karpala (Ouagadougou), is fast, generous food to enjoy on site, take away or at home.","Pizzas, burgers, chawarmas et poulet pané ou grillé, servis avec des frites. Menus, compositions à partager et boissons fraîches : il y en a pour tous les goûts et tous les budgets.":"Pizzas, burgers, shawarmas and breaded or grilled chicken, served with fries. Menus, combos to share and cold drinks: there is something for every taste and every budget.","Installez-vous en terrasse ou sur notre toit-terrasse, dans un cadre agréable et décontracté, entre amis ou en famille.":"Sit on our terrace or rooftop terrace, in a pleasant and relaxed setting, with friends or family.","Choisissez vos plats sur le site, ajoutez-les au panier et envoyez votre commande par WhatsApp avec votre adresse de livraison.":"Choose your dishes on the site, add them to the cart and send your order by WhatsApp with your delivery address.","Nos services":"Our services","Repas sur place":"Dine-in","Vente à emporter":"Takeaway","Livraison":"Delivery","Terrasse":"Terrace","Toit-terrasse":"Rooftop terrace","Places assises et service à table":"Seating and table service","L’ambiance":"Atmosphere","Décontractée":"Relaxed","Cadre agréable":"Pleasant setting","Calme":"Quiet","Pour qui":"Who it’s for","Groupes":"Groups","Familles et enfants":"Families and children","Anniversaires d’enfants":"Children’s birthdays","Étudiants":"Students","Pratique":"Practical","Réservations acceptées":"Reservations accepted","Paiement mobile (NFC)":"Mobile payment (NFC)","Toilettes":"Restrooms","Accessible en fauteuil roulant : entrée, places assises, toilettes et parking":"Wheelchair accessible: entrance, seating, restrooms and parking"});
+var DP=[["saucisses de Toulouse","Toulouse sausages"],["morceaux de poulet pané ou grillé","pieces of breaded or grilled chicken"],["morceaux de poulet pané","pieces of breaded chicken"],["morceaux de poulet grillé","pieces of grilled chicken"],["morceaux","pieces"],["plats de frites","plates of fries"],["plat de frites","plate of fries"],["frites","fries"],["cannettes de sucrerie","cans of soft drink"],["cannettes","cans"],["petite pizza","small pizza"],["Petite pizza","Small pizza"],["Grande pizza","Large pizza"],["chawarmas","shawarmas"],["Chawarma","Shawarma"],["chawarma","shawarma"],["Au poulet","Chicken"],["poulet pané","breaded chicken"],["poulet grillé","grilled chicken"],["Poulet","Chicken"],["poulet","chicken"],["Viande hachée","Minced meat"],["viande hachée","minced meat"],["Viande","Meat"],["viande","meat"],["Sauce tomate","Tomato sauce"],["Tomate","Tomato"],["tomate","tomato"],["olives noires","black olives"],["maïs doux","sweet corn"],["champignons","mushrooms"],["champignon","mushroom"],["saucisses","sausages"],["Saucisse","Sausage"],["saucisson","cured sausage"],["poivron","bell pepper"],["oignon","onion"],["jambon","ham"],["Gambas et grillades","Prawns and grills"],["gambas","prawns"],["Menu Du Roi","King’s Menu"],["Menu Caviar","Caviar Menu"],["Menu Famille","Family Menu"],["Menu Big Boss","Big Boss Menu"],["Menu Boss","Boss Menu"],["Menu Spécial","Special Menu"],["Saisons","Seasons"],["Côtés","Sides"],["Dorée","Golden"],["Américaine","American"],["Brésilienne","Brazilian"],["Double composée","Double supreme"],["Composée","Supreme"],["Gourmande","Gourmet"],["Royale","Royal"],["simple","plain"],["Jus de mangue","Mango juice"],["jus de tamarin","tamarind juice"],["Cocktail de fruits","Fruit cocktail"]];
+function dtr(s){return DP.reduce(function(a,w){return a.split(w[0]).join(w[1])},s)}
+var LGC="fr";try{LGC=localStorage.getItem("sr_lang")==="en"?"en":"fr"}catch(e){}
+var lbusy=false;
+function tn(n){var p=n.parentElement;if(!p||p.closest("script,style,.lgm,.lgb"))return;
+  if(n.__t!==undefined&&n.nodeValue===n.__t)return;
+  var o=n.nodeValue;n.__f=o;n.__t=undefined;if(LGC!=="en")return;
+  var m=/^(\s*)([\s\S]*?)(\s*)$/.exec(o),k=m[2],r=EN[k],q;if(!k)return;
+  if(r===undefined){if(q=/^(\d+) plats? trouvés?$/.exec(k))r=q[1]+(q[1]>1?" dishes":" dish")+" found";
+    else if(q=/^Jusqu’à (.+)$/.exec(k))r="Up to "+q[1];
+    else if(p.closest(".bd,#fh,.hrs"))r=WP.reduce(function(a,w){return a.split(w[0]).join(w[1])},k);
+    else if(p.closest(".tx,.r,.sg,.dvi,#al,.last"))r=dtr(k);else return}
+  n.__t=m[1]+r+m[3];n.nodeValue=n.__t}
+function twalk(root){if(root.nodeType===3){tn(root);return}var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n;while(n=w.nextNode())tn(n)}
+function tat(){["placeholder","aria-label"].forEach(function(a){Array.prototype.forEach.call(document.querySelectorAll("["+a+"]"),function(e){var k="_f"+a;if(e[k]===undefined)e[k]=e.getAttribute(a);var o=e[k];e.setAttribute(a,LGC==="en"&&EN[o]?EN[o]:o)})})}
+function setLang(l){LGC=l;lbusy=true;document.documentElement.lang=l;filt();
+  var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
+  while(n=w.nextNode()){if(n.__t!==undefined&&n.nodeValue===n.__t){n.nodeValue=n.__f;n.__t=undefined}tn(n)}
+  tat();document.getElementById("lgb").textContent=l.toUpperCase();
+  Array.prototype.forEach.call(document.querySelectorAll(".lgm button"),function(b){b.classList.toggle("on",b.dataset.l===l)});
+  try{localStorage.setItem("sr_lang",l)}catch(e){}lbusy=false}
+new MutationObserver(function(ms){if(lbusy||LGC!=="en")return;lbusy=true;ms.forEach(function(m){if(m.type==="characterData")tn(m.target);else Array.prototype.forEach.call(m.addedNodes,twalk)});lbusy=false}).observe(document.body,{childList:true,subtree:true,characterData:true});
+var LM=document.getElementById("lgm");
+document.getElementById("lgb").onclick=function(e){e.stopPropagation();LM.hidden=!LM.hidden};
+LM.onclick=function(e){var b=e.target.closest("button");if(b){setLang(b.dataset.l);LM.hidden=true}};
+document.addEventListener("click",function(){LM.hidden=true});
+setLang(LGC);
 (function(){
   var I=document.getElementById("intro"),R=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
   function L(t,d,c){return t.split("").map(function(ch,i){return '<span class="ltr'+(c?" "+c:"")+'" style="animation-delay:'+(d+i*.06).toFixed(2)+'s">'+(ch===" "?"&nbsp;":ch)+'</span>'}).join("")}
