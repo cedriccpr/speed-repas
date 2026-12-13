@@ -218,11 +218,20 @@ body{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
 .lgm[hidden]{display:none}
 .lgm button{display:block;width:100%;padding:12px 22px;background:none;border:0;color:var(--tx);font:inherit;text-align:left;cursor:pointer}
 .lgm button.on{background:var(--ac);color:#fff}
+#nav{display:none}
+.hero{padding-top:28px}
+.bn{height:58px;background:var(--ac);color:#fff;display:flex;align-items:center;padding:0 64px}
+.bn[hidden]{display:none}
+.bnt{flex:1;overflow:hidden;white-space:nowrap}
+.bnt span{display:inline-block;padding-left:100%;font-weight:800;font-size:1.05rem;letter-spacing:.02em;animation:mq 10s linear infinite}
+@keyframes mq{to{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){.bnt{text-align:center}.bnt span{padding:0;animation:none}}
 html[lang=en] .hrs .td span::after{content:" \00b7  Today"}
 </style>
 </head>
 <body>
 <div class="intro" id="intro"><div class="ttl"><img class="lg lgi" alt="Logo Speed Repas"><div class="l1" id="l1"></div><div class="l2" id="l2"></div></div><button class="skip" id="skip">Passer</button></div>
+<div class="bn" id="bn"><div class="bnt"><span id="bns"></span></div></div>
 <header class="hero">
   <img class="lg lgh" alt="Logo Speed Repas">
   <h1>Speed <span>Repas</span></h1>
@@ -510,6 +519,10 @@ function setLang(l){LGC=l;lbusy=true;document.documentElement.lang=l;filt();
   Array.prototype.forEach.call(document.querySelectorAll(".lgm button"),function(b){b.classList.toggle("on",b.dataset.l===l)});
   try{localStorage.setItem("sr_lang",l)}catch(e){}lbusy=false}
 new MutationObserver(function(ms){if(lbusy||LGC!=="en")return;lbusy=true;ms.forEach(function(m){if(m.type==="characterData")tn(m.target);else Array.prototype.forEach.call(m.addedNodes,twalk)});lbusy=false}).observe(document.body,{childList:true,subtree:true,characterData:true});
+/* Bannière défilante : texte modifiable via SITE.banner (vide = masquée) */
+var BT=SITE.banner===undefined?"Bienvenue chez Speed Repas":String(SITE.banner),BN=document.getElementById("bn");
+EN["Bienvenue chez Speed Repas"]="Welcome to Speed Repas";
+if(BT.trim()){var BS=document.getElementById("bns");BS.textContent=BT;BS.style.animationDuration=Math.max(8,(30+BT.length)*.17)+"s"}else BN.hidden=true;
 var LM=document.getElementById("lgm");
 document.getElementById("lgb").onclick=function(e){e.stopPropagation();LM.hidden=!LM.hidden};
 LM.onclick=function(e){var b=e.target.closest("button");if(b){setLang(b.dataset.l);LM.hidden=true}};
